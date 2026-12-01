@@ -1,0 +1,10 @@
+[package]
+name = "schemkit-plot"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Headless SVG chart rendering for SchemKit simulation results"
+
+[dependencies]
+schemkit-core = { path = "../schemkit-core" }

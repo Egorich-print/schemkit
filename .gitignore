@@ -1,0 +1,32 @@
+# Build artifacts
+target/
+**/*.rs.bk
+*.bak
+
+# Frontend
+node_modules/
+dist/
+
+# Tauri generated ACL/capability schemas (rebuilt by `cargo build`)
+crates/schemkit-ui/gen/schemas/
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# macOS / Windows / editors
+.DS_Store
+Thumbs.db
+/Icon?
+*.swp
+*.swo
+*~
+*.orig
+*.rej
+.idea/
+.vscode/
+
+# Logs and process leftovers
+*.log
+nohup.out

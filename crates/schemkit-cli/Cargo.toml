@@ -1,0 +1,16 @@
+[package]
+name = "schemkit-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Headless CLI for SchemKit simulation"
+
+[[bin]]
+name = "schemkit"
+path = "src/main.rs"
+
+[dependencies]
+schemkit-core = { path = "../schemkit-core" }
+schemkit-plot = { path = "../schemkit-plot" }
+serde_json = "1"

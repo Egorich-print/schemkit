@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/schemkit-core",
+    "crates/schemkit-cli",
+    "crates/schemkit-plot",
+    "crates/schemkit-ui",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+license = "MIT OR Apache-2.0"
+
+[profile.release]
+lto = "thin"

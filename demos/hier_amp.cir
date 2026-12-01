@@ -1,0 +1,26 @@
+* Hierarchical deck: .include + .subckt/X with parameters (ADR-004).
+.include hier_models.lib
+
+VCC vcc 0 DC 12
+VIN in  0 DC 0.65
+RL    out 0 10k
+
+X1 vcc out in preamp gain=2
+X2 vcc mid divider rload=4k7
+
+.subckt preamp vc out bb gain=100
+RC   vc c 4.7k
+Q1   c bb 0 DEMO_NPN
+RE   c e 100
+CE   e 0 10u
+Rout c out gain
+.ends
+
+.subckt divider top out rload=1k
+R1 top out rload
+R2 out 0 1k
+.ends
+
+.tran 10u 200u
+.meas tran vout_max MAX V(out)
+.end

@@ -1,0 +1,8 @@
+* SchemKit demo: a 0 -> 5 V step into R-C, so the transient shows charging.
+* The DC operating point is 0 V (a pulsed source steps at t = 0); use a plain
+* `DC 5` source and the run would start already charged.
+V1 in 0 DC 0 WAVE PULSE 0 5 0 1u 1u 1 2
+R1 in mid 1k
+C1 mid 0 10u
+.tran 0.001 0.01
+.end

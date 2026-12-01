@@ -1,0 +1,7 @@
+* Half-wave rectifier: 50 Hz sine -> diode -> 1k load
+* V1 (sine 4V amplitude) -> D1 -> out -> R1 -> GND
+V1 in 0 DC 0 AC 0 WAVE SINE 0 4 50 0 0
+D1 in out IS=1e-12 VT=25.85m
+R1 out 0 1k
+.tran 0.0002 0.04
+.end

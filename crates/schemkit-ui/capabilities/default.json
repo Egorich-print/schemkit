@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Default capability for the main window. `core:default` is nine permission sets (path, event, window, webview, app, image, resources, menu, tray) and the front end calls none of them: `ui/src/api.ts` imports `invoke` from `@tauri-apps/api/core` and the save/open dialog, nothing else. What is left is what Tauri v2's own plumbing needs. Narrowing this further, and dropping the menu/tray/image/path/resource sets entirely, needs one launched application to confirm - see docs/plan/wave-c/cli.md section 04-B9. `save_text` is a command of this app, not a plugin command, so no permission list covers it; its own checks live in `save_text` and in its doc comment.",
+  "windows": ["main"],
+  "permissions": [
+    "core:event:default",
+    "core:window:default",
+    "dialog:default"
+  ]
+}

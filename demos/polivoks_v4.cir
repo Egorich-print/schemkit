@@ -1,0 +1,116 @@
+* Polivoks Next V4 (Block-F) — analog signal path as built after the D-2 repair
+* of 10.11.2026 (Rin_U3/Rin_U5 shorted, THT 47 kΩ between IN− and OUT).
+*
+* Verified against the board's netlist (kicad-cli export of the product
+* schematic == the project schematic == the copper). The rails are ideal
+* sources here: the DC/DC + LDO stage is noise-relevant but not
+* signal-relevant, and is left out of the deck on purpose.
+*
+* U3/U5 are the К140УД12 (ALFA RPAR) integrators; the model behind them is
+* the macro-model in crates/schemkit-core/src/devices.rs — its gm, its mirror
+* output resistance and therefore its unity-gain frequency all follow the
+* current that flows into the ISET pin, exactly as the datasheet describes.
+*
+* The avalanche source Q1 is modelled as the board behaves rather than as it
+* was designed: a clamped node at 9 V (the measured emitter voltage), the
+* 100 kΩ bias resistor R10, and a burst current standing in for the crackle
+* the degraded B–E junction produces.
+*
+.title Polivoks Next V4 analog path
+
+* ---------------- rails ----------------
+VPLUS   p12   0 DC 12
+VMINUS  m12   0 DC -12
+
+* ---------------- input stage (U1A, TL072 section A) ----------------
+VIN     in_ac 0 DC 0 AC 1
+C10     in_ac n_in 100n
+R2      n_in  n_u1 220
+R3      n_u1  0    100k
+.model  dclamp D (IS=1e-12)
+D1a     n_u1  p12  dclamp
+D1b     m12  n_u1  dclamp
+U1A     n_u1  n_u1fb u1out TL072
+R4      u1out n_u1fb 100k
+
+* ---------------- summing amplifier (U2A) ----------------
+R33     n_sum_p 0   16k
+U2A     n_sum_p sum  lp   TL072
+R50     lp    sum  100k     ; feedback
+R38     hp    sum  47k      ; Q feedback from the HP output
+R30     u1out sum  200k     ; input signal
+C33     lp    sum  33p
+* RV2 "Resonance" at its A end (maximum Q): the wiper sits on HP Out,
+* the B half of the pot (100 kΩ) reaches the 470 Ω resistor to ground.
+R32     hp    sum  47k
+RpotB   hp    w2b  100k
+R5      w2b   0    470
+
+* ---------------- integrator U3 (К140УД12) ----------------
+C30     lp    n3   3.3n
+Rfb3    n3    u3out 47k     ; the repair: Rin shorted + THT 47 kΩ IN−↔OUT
+R34     n3p   0    22k
+U3      bal1  n3   n3p   m12 bal2 u3out p12 iset3 UD1208
+R46     p10   iset3 22k
+* RV1 "Cutoff" as an Iset trimmer: the wiper sits 7.5 % from the +12 V end,
+* which is where 15 µA lands (V(TP10) = V(U3.8) − 0.33 V).
+Rup1    p12   p10   4.8k
+Rdn1    p10   m12   100k
+
+* ---------------- integrator U5 (К140УД12) ----------------
+C31     u3out n5   3.3n
+Rfb5    n5    u5out 47k
+R35     n5p   0    22k
+U5      bal1b n5   n5p   m12 bal2b u5out p12 iset5 UD1208
+R47     p10   iset5 22k
+
+* ---------------- notch and mode switch ----------------
+R36     lp    notch 100k
+R37     hp    notch 100k
+Rsw     lp    swpole 0.1     ; the switch pole in the LP position
+
+* ---------------- output stage (U4) ----------------
+R41     swpole u4p  1k
+R40     swpole 0    47k
+U4A     u4p    u4fb u4out TL072
+R42     u4out  u4fb 100k
+C40     u4out  n_out 220n
+R44     n_out  n_mix 47k
+* RV3 "Master" at mid travel
+Rv3a    n_mix  w3   50k
+Rv3b    w3     0    50k
+U4B     w3     u4bfb u4bout TL072
+R43     u4bout u4bfb 100k
+R49     u4bfb  0    100k
+Rload   u4bout 0    100k
+
+* ---------------- avalanche noise source and pink ladder ----------------
+V_av    n5a   0    DC 9 AC 1
+R10     n5a   tp5  100k
+Iburst  n5a   0    PULSE(0 40u 0 1u 1u 10m 20m)
+C19     tp5   n6   220n
+R20     n6    n7   47k
+R21     n7    0    68k
+C20     n7    0    68n
+R22     n7    n8   47k
+R23     n8    0    68k
+C21     n8    0    15n
+R24     n8    n9   47k
+R25     n9    0    68k
+C22     n9    0    3.3n
+R66     n9    n10  47k
+R67     n10   0    68k
+C23     n10   0    680p
+R68     n10   n11  47k
+R69     n11   0    68k
+C24     n11   0    150p
+* RV4 "Noise" at mid travel
+Rv4a    n11   w4   50k
+Rv4b    w4    0    50k
+R26     w4    n_u1b 1k
+U1B     n_u1b u1bfb u1bout TL072
+R27     u1bout u1bfb 100k
+R45     u1bout n_mix 47k
+
+* ---------------- analyses ----------------
+.ac 100 100k 240

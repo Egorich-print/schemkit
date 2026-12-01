@@ -1,0 +1,6 @@
+* VCVS amplifier: E (voltage-controlled voltage source) with gain 10
+* V1 drives the control node; E1 out 0 = 10 * V(in); R1 loads the output
+V1 in 0 DC 1
+E1 out 0 in 0 10
+R1 out 0 1k
+.end

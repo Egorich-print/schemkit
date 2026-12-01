@@ -1,0 +1,3 @@
+* Small clean-room model deck for the hierarchy demo.
+* Values are generic small-signal defaults, not vendor data.
+.model DEMO_NPN NPN(IS=1e-14 BF=200 BR=2)
